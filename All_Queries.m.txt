@@ -1,0 +1,238 @@
+// Power Query M - paste each query into Power BI Desktop > Transform data > New Source > Blank Query > Advanced Editor.
+// First create a Text parameter named DataFolder, e.g. "C:\\Inventory_Planning\\data\\" (must end with a backslash).
+
+// ===== Query: DimDate =====
+let
+    Source = Csv.Document(File.Contents(DataFolder & "DimDate.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+    Typed = Table.TransformColumnTypes(Promoted, {
+        {"Date", type date},
+        {"Year", Int64.Type},
+        {"Month Number", Int64.Type},
+        {"Month Name", type text},
+        {"Year-Month", type text},
+        {"Month Start", type date},
+        {"Week Start", type date},
+        {"Quarter", type text},
+        {"Period Type", type text}
+    }, "en-US")
+in
+    Typed
+
+// ===== Query: DimStore =====
+let
+    Source = Csv.Document(File.Contents(DataFolder & "DimStore.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+    Typed = Table.TransformColumnTypes(Promoted, {
+        {"Store ID", type text},
+        {"Store Name", type text},
+        {"City", type text},
+        {"Region", type text},
+        {"Store Class", type text},
+        {"Transit Days (RDC to Store)", type number}
+    }, "en-US")
+in
+    Typed
+
+// ===== Query: DimProduct =====
+let
+    Source = Csv.Document(File.Contents(DataFolder & "DimProduct.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+    Typed = Table.TransformColumnTypes(Promoted, {
+        {"SKU Code", type text},
+        {"Product Name", type text},
+        {"Brand", type text},
+        {"Category", type text},
+        {"Unit Cost (IDR)", Int64.Type},
+        {"Unit Price (IDR)", Int64.Type},
+        {"Supplier ID.1", type text},
+        {"MOQ (Units)", Int64.Type},
+        {"Case Pack (Units)", Int64.Type}
+    }, "en-US")
+in
+    Typed
+
+// ===== Query: DimSupplier =====
+let
+    Source = Csv.Document(File.Contents(DataFolder & "DimSupplier.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+    Typed = Table.TransformColumnTypes(Promoted, {
+        {"Supplier ID", type text},
+        {"Supplier Name", type text},
+        {"Lead Time (Days)", type number},
+        {"Min Order Value (IDR)", type number},
+        {"Order Constraints", type text}
+    }, "en-US")
+in
+    Typed
+
+// ===== Query: FactSales =====
+let
+    Source = Csv.Document(File.Contents(DataFolder & "FactSales.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+    Typed = Table.TransformColumnTypes(Promoted, {
+        {"Sales Date", type date},
+        {"Store ID", type text},
+        {"SKU Code", type text},
+        {"Units Sold", Int64.Type},
+        {"Sales Revenue", Int64.Type}
+    }, "en-US")
+in
+    Typed
+
+// ===== Query: FactForecastMonthly =====
+let
+    Source = Csv.Document(File.Contents(DataFolder & "FactForecastMonthly.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+    Typed = Table.TransformColumnTypes(Promoted, {
+        {"Month Start", type date},
+        {"Store ID", type text},
+        {"SKU Code", type text},
+        {"Days Covered", Int64.Type},
+        {"Record Type", type text},
+        {"Actual Units", type number},
+        {"MA Forecast Units", type number},
+        {"WMA Forecast Units", type number},
+        {"SES Forecast Units", type number},
+        {"Selected Forecast Units", type number}
+    }, "en-US")
+in
+    Typed
+
+// ===== Query: FactStoreSKU =====
+let
+    Source = Csv.Document(File.Contents(DataFolder & "FactStoreSKU.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+    Typed = Table.TransformColumnTypes(Promoted, {
+        {"Snapshot Date", type date},
+        {"Store ID", type text},
+        {"SKU Code", type text},
+        {"Current Stock", Int64.Type},
+        {"Reserved Stock", Int64.Type},
+        {"Available Stock", Int64.Type},
+        {"Inbound Stock", Int64.Type},
+        {"Inventory Value", Int64.Type},
+        {"Avg Daily Demand L3M", type number},
+        {"Forecast Daily Demand", type number},
+        {"Forecast Units Horizon", type number},
+        {"Days of Cover", type number},
+        {"Transit Lead Time", Int64.Type},
+        {"Safety Stock", Int64.Type},
+        {"Reorder Point", Int64.Type},
+        {"Target Stock", Int64.Type},
+        {"Projected Position", Int64.Type},
+        {"Projected DOC", type number},
+        {"Health Class", type text},
+        {"Shelf Stockout", type text},
+        {"Demand Pattern", type text},
+        {"Total Need", Int64.Type},
+        {"Priority Score", type number},
+        {"SKU Rank", type number},
+        {"Recommended Allocation Qty", Int64.Type},
+        {"Allocation Status", type text},
+        {"Projected Stock After Allocation", Int64.Type},
+        {"Projected DOC After Allocation", type number},
+        {"Allocation Reason", type text},
+        {"Replenishment Trigger", type text},
+        {"Recommended Replenishment Qty", Int64.Type},
+        {"Est Stockout Date", type date},
+        {"Suggested Replenishment Date", type date},
+        {"Fulfilment Status", type text},
+        {"Replenishment Priority", type text}
+    }, "en-US")
+in
+    Typed
+
+// ===== Query: FactRDC =====
+let
+    Source = Csv.Document(File.Contents(DataFolder & "FactRDC.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+    Typed = Table.TransformColumnTypes(Promoted, {
+        {"SKU Code", type text},
+        {"RDC On-Hand", Int64.Type},
+        {"RDC Reserved", Int64.Type},
+        {"RDC Available", Int64.Type}
+    }, "en-US")
+in
+    Typed
+
+// ===== Query: FactInboundPO =====
+let
+    Source = Csv.Document(File.Contents(DataFolder & "FactInboundPO.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+    Typed = Table.TransformColumnTypes(Promoted, {
+        {"PO Number", type text},
+        {"SKU Code.1", type text},
+        {"Supplier ID", type text},
+        {"PO Qty", type number},
+        {"Order Date", type date},
+        {"Expected Arrival Date", type date},
+        {"Status", type text}
+    }, "en-US")
+in
+    Typed
+
+// ===== Query: FactPurchase =====
+let
+    Source = Csv.Document(File.Contents(DataFolder & "FactPurchase.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+    Typed = Table.TransformColumnTypes(Promoted, {
+        {"SKU Code", type text},
+        {"Supplier ID", type text},
+        {"Network Forecast Daily Demand", type number},
+        {"Forecast Demand During Lead Time", type number},
+        {"Safety Stock", type number},
+        {"Reorder Point", type number},
+        {"RDC On-Hand", type number},
+        {"RDC Reserved", type number},
+        {"RDC Available", type number},
+        {"Allocated to Stores", type number},
+        {"RDC After Allocation", type number},
+        {"Store Usable Stock", type number},
+        {"Open Inbound POs", type number},
+        {"Projected Available Inventory", type number},
+        {"Purchase Target Stock", type number},
+        {"Net Procurement Requirement", type number},
+        {"Purchase Trigger", type text},
+        {"Required Qty Before MOQ", type number},
+        {"MOQ and Case Pack Adjustment", type number},
+        {"Recommended Purchase Qty", type number},
+        {"Est Purchase Cost", type number},
+        {"Network DOC", type number},
+        {"Est Stockout Date", type date},
+        {"Reorder Date", type date},
+        {"Suggested Purchase Date", type date},
+        {"Expected Arrival Date", type date},
+        {"Purchasing Priority", type text},
+        {"Priority Sort Key", type number}
+    }, "en-US")
+in
+    Typed
+
+// ===== Query: ForecastAccuracy =====
+let
+    Source = Csv.Document(File.Contents(DataFolder & "ForecastAccuracy.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+    Typed = Table.TransformColumnTypes(Promoted, {
+        {"Method", type text},
+        {"MAE", type number},
+        {"RMSE", type number},
+        {"WAPE", type number},
+        {"MAPE", type number},
+        {"Bias", type number},
+        {"Cells Evaluated", Int64.Type},
+        {"Selected", type text}
+    }, "en-US")
+in
+    Typed
+
+// ===== Query: Parameters =====
+let
+    Source = Csv.Document(File.Contents(DataFolder & "Parameters.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+    Typed = Table.TransformColumnTypes(Promoted, {
+        {"Parameter", type text},
+        {"Value", type text}
+    }, "en-US")
+in
+    Typed

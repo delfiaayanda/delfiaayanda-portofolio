@@ -1,0 +1,95 @@
+// =====================================================================================
+// DAX MEASURES - Inventory Allocation, Forecasting & Replenishment Planning (FICTIONAL DATA)
+// Create all measures in a dedicated table: Home > Enter data > table named "_Measures" (one blank column), then paste.
+// Tables: FactStoreSKU, FactForecastMonthly, FactSales, FactRDC, FactInboundPO, FactPurchase, ForecastAccuracy, Parameters + Dim tables.
+// NOTE: these measures were written to mirror the Excel model but were NOT executed in Power BI Desktop in the authoring
+// environment. Validate against the Reconciliation sheet (ExpectedMeasures.csv) after loading.
+// =====================================================================================
+
+// ---------- Inventory (FactStoreSKU: one row per store x SKU snapshot) ----------
+Total Inventory Units = SUM ( FactStoreSKU[Current Stock] )
+Total Inventory Value = SUM ( FactStoreSKU[Inventory Value] )
+Available Stock = SUM ( FactStoreSKU[Available Stock] )
+Inbound Stock = SUM ( FactStoreSKU[Inbound Stock] )
+Positions = COUNTROWS ( FactStoreSKU )
+Positions Critical = CALCULATE ( [Positions], FactStoreSKU[Health Class] = "Critical" )
+Positions Low = CALCULATE ( [Positions], FactStoreSKU[Health Class] = "Low" )
+Positions Healthy = CALCULATE ( [Positions], FactStoreSKU[Health Class] = "Healthy" )
+Positions Overstock = CALCULATE ( [Positions], FactStoreSKU[Health Class] = "Overstock" )
+Positions Non-moving = CALCULATE ( [Positions], FactStoreSKU[Health Class] = "Non-moving" )
+Positions Below ROP = [Positions Critical] + [Positions Low]
+Stockout Exposure Rate = DIVIDE ( [Positions Below ROP], [Positions] )
+Shelf Stockouts = CALCULATE ( [Positions], FactStoreSKU[Shelf Stockout] = "Yes" )
+Stockout Rate = DIVIDE ( [Shelf Stockouts], [Positions] )
+Average DOC =
+DIVIDE (
+    CALCULATE ( SUM ( FactStoreSKU[Available Stock] ), FactStoreSKU[Forecast Daily Demand] > 0 ),
+    SUM ( FactStoreSKU[Forecast Daily Demand] )
+)
+Overstock Value = CALCULATE ( [Total Inventory Value], FactStoreSKU[Health Class] IN { "Overstock", "Non-moving" } )
+Overstock Value % = DIVIDE ( [Overstock Value], [Total Inventory Value] )
+
+// ---------- Demand and forecast ----------
+Network Demand 12M = SUM ( FactSales[Units Sold] )
+Sales Revenue = SUM ( FactSales[Sales Revenue] )
+Actual Units = SUM ( FactForecastMonthly[Actual Units] )
+Selected Forecast Units = SUM ( FactForecastMonthly[Selected Forecast Units] )
+MA Forecast Units = SUM ( FactForecastMonthly[MA Forecast Units] )
+WMA Forecast Units = SUM ( FactForecastMonthly[WMA Forecast Units] )
+SES Forecast Units = SUM ( FactForecastMonthly[SES Forecast Units] )
+Forecast Demand Horizon = SUM ( FactStoreSKU[Forecast Units Horizon] )
+Forecast Daily Demand = SUM ( FactStoreSKU[Forecast Daily Demand] )
+Validation Actual Units = CALCULATE ( [Actual Units], FactForecastMonthly[Record Type] = "Validation" )
+Selected WAPE =
+DIVIDE (
+    SUMX (
+        FILTER ( FactForecastMonthly, FactForecastMonthly[Record Type] = "Validation" ),
+        ABS ( FactForecastMonthly[Actual Units] - FactForecastMonthly[Selected Forecast Units] )
+    ),
+    [Validation Actual Units]
+)
+Selected Method WAPE = CALCULATE ( MIN ( ForecastAccuracy[WAPE] ), ForecastAccuracy[Selected] = "Yes" )
+Selected Method Name = CALCULATE ( SELECTEDVALUE ( ForecastAccuracy[Method] ), ForecastAccuracy[Selected] = "Yes" )
+Forecast Bias =
+DIVIDE ( CALCULATE ( [Selected Forecast Units], FactForecastMonthly[Record Type] = "Validation" ), [Validation Actual Units] ) - 1
+Actual Units Prior Month = CALCULATE ( [Actual Units], DATEADD ( DimDate[Date], -1, MONTH ) )
+Actual Units MoM % = DIVIDE ( [Actual Units] - [Actual Units Prior Month], [Actual Units Prior Month] )
+Actual Units Last 3M =
+CALCULATE ( [Actual Units], DATESINPERIOD ( DimDate[Date], MAX ( DimDate[Date] ), -3, MONTH ) )
+
+// ---------- Allocation and store replenishment ----------
+Store Need Units = SUM ( FactStoreSKU[Total Need] )
+Recommended Allocation = SUM ( FactStoreSKU[Recommended Allocation Qty] )
+Allocation Fill Rate = DIVIDE ( [Recommended Allocation], [Store Need Units] )
+Unfilled Need = [Store Need Units] - [Recommended Allocation]
+RDC Available Stock = SUM ( FactRDC[RDC Available] )
+RDC On-Hand = SUM ( FactRDC[RDC On-Hand] )
+RDC Reserved = SUM ( FactRDC[RDC Reserved] )
+Stores Requiring Allocation =
+CALCULATE ( DISTINCTCOUNT ( FactStoreSKU[Store ID] ), FactStoreSKU[Recommended Allocation Qty] > 0 )
+SKUs Requiring Replenishment =
+CALCULATE ( DISTINCTCOUNT ( FactStoreSKU[SKU Code] ), FactStoreSKU[Replenishment Trigger] = "Yes" )
+Replenishment Positions = CALCULATE ( [Positions], FactStoreSKU[Replenishment Trigger] = "Yes" )
+Store Replenishment Qty = SUM ( FactStoreSKU[Recommended Replenishment Qty] )
+Avg DOC After Allocation =
+AVERAGEX ( FILTER ( FactStoreSKU, FactStoreSKU[Recommended Allocation Qty] > 0 ), FactStoreSKU[Projected DOC After Allocation] )
+Avg Priority Score = AVERAGEX ( FILTER ( FactStoreSKU, FactStoreSKU[Priority Score] > 0 ), FactStoreSKU[Priority Score] )
+
+// ---------- Purchasing (FactPurchase: one row per SKU) ----------
+SKUs To Purchase = CALCULATE ( COUNTROWS ( FactPurchase ), FactPurchase[Recommended Purchase Qty] > 0 )
+Recommended Purchase Qty = SUM ( FactPurchase[Recommended Purchase Qty] )
+Estimated Purchase Value = SUM ( FactPurchase[Est Purchase Cost] )
+Net Procurement Requirement = SUM ( FactPurchase[Net Procurement Requirement] )
+MOQ and Case Pack Adjustment = SUM ( FactPurchase[MOQ and Case Pack Adjustment] )
+Projected Available Inventory = SUM ( FactPurchase[Projected Available Inventory] )
+Open Inbound POs = SUM ( FactPurchase[Open Inbound POs] )
+SKUs Below Network ROP = CALCULATE ( COUNTROWS ( FactPurchase ), FactPurchase[Purchase Trigger] = "Yes" )
+P1 Purchases = CALCULATE ( COUNTROWS ( FactPurchase ), LEFT ( FactPurchase[Purchasing Priority], 2 ) = "P1" )
+Avg Supplier Lead Time = AVERAGE ( DimSupplier[Lead Time (Days)] )
+Earliest Stockout Date = MINX ( FILTER ( FactPurchase, FactPurchase[Recommended Purchase Qty] > 0 ), FactPurchase[Est Stockout Date] )
+Earliest Arrival Date = MINX ( FILTER ( FactPurchase, FactPurchase[Recommended Purchase Qty] > 0 ), FactPurchase[Expected Arrival Date] )
+
+// ---------- Conditional-format helpers ----------
+Class Colour =
+SWITCH ( SELECTEDVALUE ( FactStoreSKU[Health Class] ),
+    "Critical", "#B42318", "Low", "#B54708", "Healthy", "#027A48", "Overstock", "#175CD3", "Non-moving", "#475467", "#000000" )

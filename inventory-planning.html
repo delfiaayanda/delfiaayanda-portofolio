@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inventory planning model (demonstration) | Delfia Putri Yanda</title>
+<meta name="description" content="A fictional-data Excel model for demand forecasting, inventory health, store allocation and supplier purchasing, with a Power BI specification.">
+<meta name="author" content="Delfia Putri Yanda">
+<meta property="og:title" content="Inventory planning model (demonstration) | Delfia Putri Yanda">
+<meta property="og:description" content="A fictional-data Excel model for demand forecasting, inventory health, store allocation and supplier purchasing, with a Power BI specification.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&display=swap">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="wrap">
+<a class="brand" href="../index.html">Delfia Putri Yanda</a>
+<nav class="nav" aria-label="Main"><a href="../index.html">Home</a><a href="../about.html">About</a><a href="../projects.html" aria-current="page">Projects</a><a href="../experience.html">Experience</a><a href="../contact.html">Contact</a></nav>
+</div></header>
+<main id="main">
+
+<div class="wrap">
+<div class="proj-head">
+  <span class="tag fict">Demonstration, fictional data</span>
+  <h1>Inventory allocation, forecasting and replenishment planning</h1>
+  <p class="lede">One workbook that answers three planning questions for a retail network: what will sell, where should warehouse stock go, and what should be ordered from suppliers.</p>
+</div>
+<div class="grid">
+<div class="docnav-col"><nav class="docnav" aria-label="On this page"><ol><li><a href="#question">The question</a></li><li><a href="#scope">Scope and my role</a></li><li><a href="#data">Data</a></li><li><a href="#method">Method</a></li><li><a href="#results">Results</a></li><li><a href="#limits">Limits</a></li><li><a href="#files">Files</a></li></ol></nav></div>
+<div class="doc">
+<div class="notice"><strong>Everything here is fictional.</strong> The retailer (VoltaMart), its 20 stores, 7 suppliers, 50 products and all sales are invented. This is not employer work and does not describe any company’s operations. Figures below are properties of the simulated data only.</div>
+
+<section id="question"><h2>The question</h2>
+<p>Stock can be short in one store and excessive in another at the same time. A planner needs one consistent view: which store-product positions are at risk, how much regional warehouse stock can cover them, and what has to be bought because the warehouse cannot.</p>
+<p>The model works that out in sequence, so each answer uses the one before it.</p></section>
+
+<section id="scope"><h2>Scope and my role</h2>
+<dl class="facts">
+  <dt>Type</dt><dd>Personal demonstration project. Fictional consumer-electronics retailer in Indonesia.</dd>
+  <dt>Planning date</dt><dd>23 November 2026, with 12 months of weekly history.</dd>
+  <dt>My contribution</dt><dd>Defined the planning rules, built the workbook and its documentation, and specified the Power BI report. Built in collaboration with AI tools.</dd>
+  <dt>Tools</dt><dd>Excel (formula-driven), Power Query (M), DAX, Python for an independent recomputation of the results.</dd>
+</dl></section>
+
+<section id="data"><h2>Data</h2>
+<div class="tablewrap"><table><thead><tr><th>Table</th><th>Grain</th><th class="n">Rows</th></tr></thead><tbody>
+<tr><td>Historical sales</td><td>Store, SKU, week</td><td class="n">51,000</td></tr>
+<tr><td>Inventory snapshot</td><td>Store, SKU (on hand, reserved, inbound)</td><td class="n">1,000</td></tr>
+<tr><td>Regional warehouse stock and open purchase orders</td><td>SKU / purchase order</td><td class="n">50 / 14</td></tr>
+<tr><td>Master data</td><td>20 stores, 7 suppliers, 50 products with MOQ and case pack</td><td class="n"></td></tr>
+</tbody></table></div>
+<p>The history includes category seasonality, product trends, promotion spikes, and intermittent and dormant items, so that the methods are tested on uneven demand.</p></section>
+
+<section id="method"><h2>Method</h2>
+<h3>1. Forecast</h3>
+<p>Weekly sales are rolled into months and converted to an average daily rate, so four-week and five-week months compare fairly. Three statistical methods were compared with a rolling one-step-ahead test over months 7 to 12, each using only earlier months: a 3-month moving average, a weighted moving average, and simple exponential smoothing (alpha 0.3, fixed). None of these is machine learning.</p>
+<div class="tablewrap"><table><thead><tr><th>Method</th><th class="n">MAE</th><th class="n">RMSE</th><th class="n">WAPE</th><th class="n">Bias</th></tr></thead><tbody>
+<tr><td>Moving average</td><td class="n">6.25</td><td class="n">10.55</td><td class="n">16.9%</td><td class="n">-2.8%</td></tr>
+<tr><td>Weighted moving average</td><td class="n">6.18</td><td class="n">10.42</td><td class="n">16.7%</td><td class="n">-3.2%</td></tr>
+<tr class="sel"><td>Exponential smoothing (selected)</td><td class="n">5.95</td><td class="n">10.07</td><td class="n">16.1%</td><td class="n">-0.9%</td></tr>
+</tbody></table></div>
+<p>Exponential smoothing had the lowest WAPE, by about 0.6 to 0.8 points. That margin is small, and a different seed, alpha or window could change the winner. The model does not claim any improvement over an existing process.</p>
+<h3>2. Inventory position and health</h3>
+<p>Available stock is on hand minus reserved. The projected position adds inbound stock. Safety stock, reorder point and target stock come from forecast demand, transit time and demand variability. Each position then falls into one class, checked in this order: Non-moving (stock but no sales in 3 months), Critical (projected zero, or under 2 days of cover), Low (below reorder point), Overstock (over 90 days of cover), otherwise Healthy.</p>
+<h3>3. Allocation</h3>
+<p>Only Critical and Low positions create a need. Each store receives a priority score from urgency (55%), its share of demand for that SKU (25%) and store tier (20%). Within each SKU, stock fills the highest-ranked stores up to their reorder point first, then moves toward target with whatever remains. A live check confirms that no SKU is allocated more than the warehouse has available. The trade-off is explicit: when stock is scarce, low-ranked stores may receive nothing until new stock arrives.</p>
+<h3>4. Purchasing</h3>
+<p>The network position counts warehouse stock not yet allocated, usable store stock, and open purchase orders. An order is proposed only when that position is at or below the network reorder point, then raised to the supplier’s minimum order quantity and rounded up to case packs.</p></section>
+
+<section id="results"><h2>Results on the simulated data</h2>
+<figure><svg viewBox="0 0 760 120" role="img" aria-labelledby="t1 d1"><title id="t1">Inventory health distribution</title><desc id="d1">Share of 1,000 store-SKU positions by health class: Critical 9.6%, Low 15.3%, Healthy 62.0%, Overstock 8.7%, Non-moving 4.4%.</desc><text class="lab" x="0" y="18">Share of 1,000 store-SKU positions, projected basis</text><rect x="0.0" y="30" width="71.0" height="34" fill="var(--crit)"/><rect x="73.0" y="30" width="114.3" height="34" fill="var(--low)"/><rect x="189.2" y="30" width="469.2" height="34" fill="var(--ok)"/><rect x="660.4" y="30" width="64.1" height="34" fill="var(--over)"/><rect x="726.6" y="30" width="31.4" height="34" fill="var(--dead)"/><text class="val" x="6.0" y="52" fill="#fff" style="fill:#fff">9.6%</text><text class="val" x="79.0" y="52" fill="#fff" style="fill:#fff">15.3%</text><text class="val" x="195.2" y="52" fill="#fff" style="fill:#fff">62.0%</text><text class="val" x="666.4" y="52" fill="#fff" style="fill:#fff">8.7%</text><rect x="0" y="84" width="10" height="10" fill="var(--crit)"/><text class="lab" x="16" y="94">Critical</text><text class="val" x="16" y="110">96 positions</text><rect x="152" y="84" width="10" height="10" fill="var(--low)"/><text class="lab" x="168" y="94">Low</text><text class="val" x="168" y="110">153 positions</text><rect x="304" y="84" width="10" height="10" fill="var(--ok)"/><text class="lab" x="320" y="94">Healthy</text><text class="val" x="320" y="110">620 positions</text><rect x="456" y="84" width="10" height="10" fill="var(--over)"/><text class="lab" x="472" y="94">Overstock</text><text class="val" x="472" y="110">87 positions</text><rect x="608" y="84" width="10" height="10" fill="var(--dead)"/><text class="lab" x="624" y="94">Non-moving</text><text class="val" x="624" y="110">44 positions</text></svg>
+<figcaption>Inventory health, 1,000 store-SKU positions. 249 positions (24.9%) are Critical or Low while 131 are Overstock or Non-moving. Source: Executive Dashboard sheet of the workbook.</figcaption></figure>
+<figure><svg viewBox="0 0 760 300" role="img" aria-labelledby="t2 d2"><title id="t2">Actual versus forecast monthly network demand</title><desc id="d2">Monthly units sold across 20 fictional stores from December 2025 to November 2026, with one-step-ahead exponential smoothing forecasts for June to November 2026 and a flat forecast for December 2026.</desc><line class="axis" x1="52" x2="734" y1="262.0" y2="262.0"/><text class="lab" x="44" y="266.0" text-anchor="end">0k</text><line class="axis" x1="52" x2="734" y1="181.3" y2="181.3"/><text class="lab" x="44" y="185.3" text-anchor="end">20k</text><line class="axis" x1="52" x2="734" y1="100.7" y2="100.7"/><text class="lab" x="44" y="104.7" text-anchor="end">40k</text><line class="axis" x1="52" x2="734" y1="20.0" y2="20.0"/><text class="lab" x="44" y="24.0" text-anchor="end">60k</text><text class="lab" x="52.0" y="286" text-anchor="middle">Dec-25</text><text class="lab" x="165.7" y="286" text-anchor="middle">Feb-26</text><text class="lab" x="279.3" y="286" text-anchor="middle">Apr-26</text><text class="lab" x="393.0" y="286" text-anchor="middle">Jun-26</text><text class="lab" x="506.7" y="286" text-anchor="middle">Aug-26</text><text class="lab" x="620.3" y="286" text-anchor="middle">Oct-26</text><text class="lab" x="734.0" y="286" text-anchor="middle">Dec-26</text><line x1="52" x2="78" y1="12" y2="12" stroke="var(--navy)" stroke-width="2"/><text class="lab" x="84" y="16">Actual units</text><line x1="182" x2="208" y1="12" y2="12" stroke="var(--blue)" stroke-width="2" stroke-dasharray="5 4"/><text class="lab" x="214" y="16">Exponential smoothing (validation, then forecast)</text><polyline points="52.0,56.0 108.8,133.9 165.7,116.7 222.5,47.6 279.3,124.5 336.2,135.5 393.0,95.7 449.8,118.5 506.7,84.9 563.5,119.1 620.3,116.3 677.2,141.1" fill="none" stroke="var(--navy)" stroke-width="2"/><circle cx="52.0" cy="56.0" r="3" fill="var(--navy)"/><circle cx="108.8" cy="133.9" r="3" fill="var(--navy)"/><circle cx="165.7" cy="116.7" r="3" fill="var(--navy)"/><circle cx="222.5" cy="47.6" r="3" fill="var(--navy)"/><circle cx="279.3" cy="124.5" r="3" fill="var(--navy)"/><circle cx="336.2" cy="135.5" r="3" fill="var(--navy)"/><circle cx="393.0" cy="95.7" r="3" fill="var(--navy)"/><circle cx="449.8" cy="118.5" r="3" fill="var(--navy)"/><circle cx="506.7" cy="84.9" r="3" fill="var(--navy)"/><circle cx="563.5" cy="119.1" r="3" fill="var(--navy)"/><circle cx="620.3" cy="116.3" r="3" fill="var(--navy)"/><circle cx="677.2" cy="141.1" r="3" fill="var(--navy)"/><polyline points="393.0,82.1 449.8,121.4 506.7,85.1 563.5,120.4 620.3,120.0 677.2,154.7 734.0,97.6" fill="none" stroke="var(--blue)" stroke-width="2" stroke-dasharray="5 4"/><circle cx="393.0" cy="82.1" r="3" fill="var(--paper)" stroke="var(--blue)" stroke-width="1.5"/><circle cx="449.8" cy="121.4" r="3" fill="var(--paper)" stroke="var(--blue)" stroke-width="1.5"/><circle cx="506.7" cy="85.1" r="3" fill="var(--paper)" stroke="var(--blue)" stroke-width="1.5"/><circle cx="563.5" cy="120.4" r="3" fill="var(--paper)" stroke="var(--blue)" stroke-width="1.5"/><circle cx="620.3" cy="120.0" r="3" fill="var(--paper)" stroke="var(--blue)" stroke-width="1.5"/><circle cx="677.2" cy="154.7" r="3" fill="var(--paper)" stroke="var(--blue)" stroke-width="1.5"/><circle cx="734.0" cy="97.6" r="3" fill="var(--paper)" stroke="var(--blue)" stroke-width="1.5"/><text class="val" x="728.0" y="87.6" text-anchor="end">Dec-26 forecast: 40,749</text></svg>
+<figcaption>Monthly network demand. Weekly sales are assigned to months by their Monday, so some months hold five weeks and others four; the planning model uses daily rates to correct for this.</figcaption></figure>
+<figure><svg viewBox="0 0 760 200" role="img" aria-labelledby="t3 d3"><title id="t3">Inventory risk by region</title><desc id="d3">Sumatra 40.0%, West Java 29.0%, Eastern Indonesia 28.0%, Jabodetabek 20.9%, Central and East Java 18.0%.</desc><text class="lab" x="0" y="14">Share of positions that are Critical or Low, by region</text><text class="lab" x="0" y="48" style="fill:var(--ink)">Sumatra</text><rect x="170" y="34" width="400.0" height="20" fill="var(--navy)"/><text class="val" x="578.0" y="49">40.0%</text><text class="lab" x="756" y="49" text-anchor="end">150 positions</text><text class="lab" x="0" y="82" style="fill:var(--ink)">West Java</text><rect x="170" y="68" width="290.0" height="20" fill="var(--navy)"/><text class="val" x="468.0" y="83">29.0%</text><text class="lab" x="756" y="83" text-anchor="end">100 positions</text><text class="lab" x="0" y="116" style="fill:var(--ink)">Eastern Indonesia</text><rect x="170" y="102" width="280.0" height="20" fill="var(--navy)"/><text class="val" x="458.0" y="117">28.0%</text><text class="lab" x="756" y="117" text-anchor="end">150 positions</text><text class="lab" x="0" y="150" style="fill:var(--ink)">Jabodetabek</text><rect x="170" y="136" width="209.0" height="20" fill="var(--navy)"/><text class="val" x="387.0" y="151">20.9%</text><text class="lab" x="756" y="151" text-anchor="end">350 positions</text><text class="lab" x="0" y="184" style="fill:var(--ink)">Central & East Java</text><rect x="170" y="170" width="180.0" height="20" fill="var(--navy)"/><text class="val" x="358.0" y="185">18.0%</text><text class="lab" x="756" y="185" text-anchor="end">250 positions</text></svg>
+<figcaption>Critical or Low positions as a share of all positions in each region.</figcaption></figure>
+<div class="tablewrap"><table><thead><tr><th>Measure</th><th class="n">Value</th></tr></thead><tbody>
+<tr><td>Inventory on hand</td><td class="n">23,566 units, IDR 34.0 Bn</td></tr>
+<tr><td>Average days of cover</td><td class="n">17.5</td></tr>
+<tr><td>Shelf stockout rate</td><td class="n">5.0%</td></tr>
+<tr><td>Warehouse allocation fill rate</td><td class="n">81.9% (5,058 of 6,173 units)</td></tr>
+<tr><td>Warehouse-constrained SKUs</td><td class="n">10</td></tr>
+<tr><td>Proposed purchases</td><td class="n">15 SKUs, 13,223 units, IDR 23.3 Bn</td></tr>
+</tbody></table></div>
+<h3>Checking the numbers</h3>
+<p>A Reconciliation sheet compares 20 live Excel measures against an independent Python recomputation from the raw tables. All 20 match. The sheet also has an input column for the matching Power BI card values.</p></section>
+
+<section id="limits"><h2>Limits</h2>
+<ul class="plain">
+<li>No Power BI report file (.pbix) exists. Power BI Desktop was not available while building, so the CSV tables, Power Query scripts, DAX measures, theme, data model and page specifications were written but have not been run in Power BI Desktop. Small fixes should be expected on first load.</li>
+<li>The forecast holds the latest daily rate flat. It has no seasonality or trend term and no method for intermittent demand.</li>
+<li>Safety stock uses an assumed coefficient of variation rather than a measured one.</li>
+<li>All inputs are invented, so the results show that the logic works, not how a real network would behave.</li>
+</ul></section>
+
+<section id="files"><h2>Files</h2>
+<ul class="plain">
+<li><a href="../files/inventory-planning/Inventory_Allocation_Forecasting_Planning.xlsx">Inventory_Allocation_Forecasting_Planning.xlsx</a> (4.8 MB, 13 sheets including methodology and reconciliation)</li>
+<li><a href="../files/inventory-planning/Inventory_Planning_Methodology.md">Methodology</a></li>
+<li><a href="../files/inventory-planning/Data_Model_Documentation.md">Data model documentation</a></li>
+<li><a href="../files/inventory-planning/Report_Page_Specifications.md">Power BI page specifications</a></li>
+<li><a href="../files/inventory-planning/PowerBI_Setup_Guide.md">Power BI setup guide</a></li>
+<li><a href="../files/inventory-planning/All_Queries.m.txt">Power Query (M) scripts</a>, <a href="../files/inventory-planning/Measures.dax.txt">DAX measures</a>, <a href="../files/inventory-planning/Inventory_Planning_Theme.json">theme</a></li>
+</ul></section>
+
+<div class="pagelink"><a href="../projects.html">All projects</a><a href="cobalt-supply-chain-research.html">Next: cobalt research</a></div>
+</div></div></div>
+
+</main>
+<footer class="site-foot"><div class="wrap">
+<div>Delfia Putri Yanda<br>Supply chain and business operations automation</div>
+<div><a href="mailto:delfiaputri4@gmail.com">delfiaputri4@gmail.com</a><br><a href="https://www.linkedin.com/in/delfiaayanda" rel="me noopener">LinkedIn</a></div>
+</div></footer>
+</body>
+</html>
