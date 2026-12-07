@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAP stock export automation | Delfia Putri Yanda</title>
+<meta name="description" content="Python script that drives SAP GUI to export a stock report to Excel. Sanitised portfolio edition.">
+<meta name="author" content="Delfia Putri Yanda">
+<meta property="og:title" content="SAP stock export automation | Delfia Putri Yanda">
+<meta property="og:description" content="Python script that drives SAP GUI to export a stock report to Excel. Sanitised portfolio edition.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="wrap">
+<a class="brand" href="index.html">Delfia Putri Yanda</a>
+<nav class="nav" aria-label="Main"><a href="index.html">Home</a><a href="about.html">About</a><a href="projects.html" aria-current="page">Projects</a><a href="experience.html">Experience</a><a href="contact.html">Contact</a></nav>
+</div></header>
+<main id="main">
+
+<div class="wrap">
+<div class="proj-head">
+  <span class="tag">Work tooling, sanitised edition</span>
+  <h1>SAP stock export automation</h1>
+  <p class="lede">A Python script that drives SAP GUI to produce a stock report in Excel, replacing a repeated sequence of manual steps.</p>
+</div>
+<div class="grid">
+<div class="docnav-col"><nav class="docnav" aria-label="On this page"><ol><li><a href="#context">Context</a></li><li><a href="#how">How it works</a></li><li><a href="#design">Design choices</a></li><li><a href="#sample">Sample output</a></li><li><a href="#limits">Limits</a></li></ol></nav></div>
+<div class="doc">
+<div class="notice"><strong>Sanitised edition.</strong> Company-specific names (SAP connection, user, custom report) are replaced with placeholders, and all data shown here is synthetic. No company data appears on this site.</div>
+
+<section id="context"><h2>Context</h2>
+<dl class="facts">
+  <dt>Type</dt><dd>Work tooling, built with AI assistance. I defined the business steps and checked the output.</dd>
+  <dt>Tools</dt><dd>Python, SAP GUI scripting through COM (pywin32), Windows Credential Manager (keyring), Excel.</dd>
+  <dt>Task</dt><dd>A stock report needs the same sequence every time: open SAP, log in, enter plant, storage locations and a material list, run the report and export it. The script does this unattended.</dd>
+  
+</dl></section>
+
+<section id="how"><h2>How it works</h2>
+<figure style="max-width:420px"><div class="frame"><img src="flow-sap.svg" width="420" height="444" alt="Flow of the SAP stock export script in seven steps" loading="lazy"></div>
+<figcaption>Flow of one run.</figcaption></figure>
+<ol class="plain">
+<li>Starts SAP Logon and waits up to 45 seconds for the scripting engine.</li>
+<li>Opens the named connection and reads the password from Windows Credential Manager.</li>
+<li>Logs in and waits for the SAP Easy Access screen.</li>
+<li>Opens the report and fills the selection screen: all plants, storage locations and materials from two text files.</li>
+<li>Runs the report in list view and exports it to Excel as a date-stamped file.</li>
+</ol></section>
+
+<section id="design"><h2>Design choices</h2>
+<ul class="plain">
+<li><strong>No password in code or files.</strong> The operating system’s credential store holds it.</li>
+<li><strong>Every wait has a timeout</strong> and raises a clear error instead of hanging.</li>
+<li><strong>Exports never overwrite each other.</strong> Each run writes to a date folder with a timestamped name.</li>
+<li><strong>Real exports stay out of the repository.</strong> A .gitignore excludes them.</li>
+</ul></section>
+
+<section id="sample"><h2>Sample output</h2>
+<p>The edition ships with a synthetic file in the same layout as the real report: 30 invented stores, 10 invented materials. The first rows:</p>
+<div class="tablewrap"><table><thead><tr><th>Plant</th><th>Material</th><th>Name 1</th><th>Storage location</th><th>Unrestricted</th><th>Open Quantity</th></tr></thead><tbody><tr><td>D001</td><td>9000000006</td><td>Demo Store 001</td><td>0001</td><td>20</td><td>0</td></tr><tr><td>D001</td><td>9000000003</td><td>Demo Store 001</td><td>0001</td><td>5</td><td>4</td></tr><tr><td>D001</td><td>9000000007</td><td>Demo Store 001</td><td>0001</td><td>0</td><td>4</td></tr><tr><td>D001</td><td>9000000010</td><td>Demo Store 001</td><td>0001</td><td>2</td><td>0</td></tr><tr><td>D001</td><td>9000000001</td><td>Demo Store 001</td><td>0001</td><td>0</td><td>2</td></tr><tr><td>D001</td><td>9000000008</td><td>Demo Store 001</td><td>0001</td><td>8</td><td>0</td></tr></tbody></table></div>
+<p class="small">All values are generated. The file is available in the sanitised repository.</p></section>
+
+<section id="limits"><h2>Limits</h2>
+<ul class="plain">
+<li>Windows only, and tied to the screen layout of one custom report.</li>
+<li>SAP element IDs are hard-coded, so a change to the report layout breaks the script.</li>
+<li>No automated tests. I checked each export against the SAP screen.</li>
+</ul></section>
+
+<div class="pagelink"><a href="projects.html">All projects</a><a href="scm-allocation-mail.html">Next: allocation mail</a></div>
+</div></div></div>
+
+</main>
+<footer class="site-foot"><div class="wrap">
+<div>Delfia Putri Yanda<br>Supply chain and business operations automation</div>
+<div><a href="mailto:delfiaputri4@gmail.com">delfiaputri4@gmail.com</a><br><a href="https://www.linkedin.com/in/delfiaayanda" rel="me noopener">LinkedIn</a></div>
+</div></footer>
+</body>
+</html>

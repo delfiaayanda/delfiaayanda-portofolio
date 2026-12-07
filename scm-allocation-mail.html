@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCM allocation mail extraction | Delfia Putri Yanda</title>
+<meta name="description" content="Read-only Outlook scanner that extracts allocation requests into traceable records. Sanitised portfolio edition.">
+<meta name="author" content="Delfia Putri Yanda">
+<meta property="og:title" content="SCM allocation mail extraction | Delfia Putri Yanda">
+<meta property="og:description" content="Read-only Outlook scanner that extracts allocation requests into traceable records. Sanitised portfolio edition.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="wrap">
+<a class="brand" href="index.html">Delfia Putri Yanda</a>
+<nav class="nav" aria-label="Main"><a href="index.html">Home</a><a href="about.html">About</a><a href="projects.html" aria-current="page">Projects</a><a href="experience.html">Experience</a><a href="contact.html">Contact</a></nav>
+</div></header>
+<main id="main">
+
+<div class="wrap">
+<div class="proj-head">
+  <span class="tag">Work tooling, sanitised edition</span>
+  <h1>SCM allocation mail extraction</h1>
+  <p class="lede">A scanner that reads allocation-request emails in Outlook and turns them into structured records that a person can review.</p>
+</div>
+<div class="grid">
+<div class="docnav-col"><nav class="docnav" aria-label="On this page"><ol><li><a href="#context">Context</a></li><li><a href="#how">How it works</a></li><li><a href="#safety">Operating safely</a></li><li><a href="#output">Output and audit</a></li><li><a href="#tests">Tests</a></li><li><a href="#limits">Limits</a></li></ol></nav></div>
+<div class="doc">
+<div class="notice"><strong>Sanitised edition.</strong> Company names, email addresses, plant codes and material numbers are replaced with fictional values. 155 tests still pass.</div>
+
+<section id="context"><h2>Context</h2>
+<dl class="facts">
+  <dt>Type</dt><dd>Work tooling, built with AI assistance. I defined the business rules and checked the output.</dd>
+  <dt>Tools</dt><dd>Python, Outlook desktop through pywin32, openpyxl, HTML and Excel parsers, pytest.</dd>
+  <dt>Task</dt><dd>Allocation requests arrive as HTML tables or Excel attachments in several layouts. The tool reads them and produces one consistent record per line.</dd>
+  
+</dl></section>
+
+<section id="how"><h2>How it works</h2>
+<figure style="max-width:420px"><div class="frame"><img src="flow-mail.svg" width="420" height="444" alt="Flow of the allocation mail scanner in seven steps" loading="lazy"></div>
+<figcaption>Flow from mailbox to record.</figcaption></figure>
+<p>Supported layouts include compound allocation grids, destination and warehouse matrices, simple Excel tables, wide site-by-material matrices, new-store tables with source and destination storage locations, and flat or pivot-style HTML tables. A malformed or unsupported attachment produces a controlled INVALID diagnostic and never an invented record.</p></section>
+
+<section id="safety"><h2>Operating safely</h2>
+<ul class="plain">
+<li><strong>Read-only by default.</strong> A normal run only reads. Writing Outlook categories needs an explicit <code>--write-categories</code> flag.</li>
+<li><strong>It never</strong> moves, deletes, replies to or forwards a message, changes its body or attachments, or marks it unread.</li>
+<li><strong>Duplicates are controlled by Outlook categories.</strong> A message that already has a bot category is skipped before extraction.</li>
+<li><strong>Review stays with a person.</strong> VALID, PARTIAL (needs review) and INVALID are separate outcomes, and out-of-scope messages get no category.</li>
+</ul></section>
+
+<section id="output"><h2>Output and audit</h2>
+<p>Each <code>AllocationRecord</code> holds material, quantity, source and destination warehouse and storage location, context, parser, status, confidence and errors. It also keeps its origin: source email, file, sheet, row and cell. That makes any record traceable back to the exact place it came from.</p>
+<p>Two local logs are kept out of version control: a history of successful category writes, and a log of every scanner run with counters. The tool does not depend on a database, so a later persistence layer can consume its records.</p></section>
+
+<section id="tests"><h2>Tests</h2>
+<p>155 automated tests pass. Nine are skipped because they need private fixtures that are not part of the public edition.</p></section>
+
+<section id="limits"><h2>Limits</h2>
+<ul class="plain">
+<li>Needs Windows and desktop Outlook for live scans.</li>
+<li>Only the listed layouts are supported. A new layout needs a new parser.</li>
+<li>The public edition cannot reproduce real mailbox results.</li>
+</ul></section>
+
+<div class="pagelink"><a href="sap-stock-export-automation.html">Previous: SAP stock export</a><a href="tableau-export-bot.html">Next: Tableau export bot</a></div>
+</div></div></div>
+
+</main>
+<footer class="site-foot"><div class="wrap">
+<div>Delfia Putri Yanda<br>Supply chain and business operations automation</div>
+<div><a href="mailto:delfiaputri4@gmail.com">delfiaputri4@gmail.com</a><br><a href="https://www.linkedin.com/in/delfiaayanda" rel="me noopener">LinkedIn</a></div>
+</div></footer>
+</body>
+</html>

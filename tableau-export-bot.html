@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tableau export bot | Delfia Putri Yanda</title>
+<meta name="description" content="In-progress tool that exports a Tableau dashboard to Excel, with a documented account of what worked and what was blocked.">
+<meta name="author" content="Delfia Putri Yanda">
+<meta property="og:title" content="Tableau export bot | Delfia Putri Yanda">
+<meta property="og:description" content="In-progress tool that exports a Tableau dashboard to Excel, with a documented account of what worked and what was blocked.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="wrap">
+<a class="brand" href="index.html">Delfia Putri Yanda</a>
+<nav class="nav" aria-label="Main"><a href="index.html">Home</a><a href="about.html">About</a><a href="projects.html" aria-current="page">Projects</a><a href="experience.html">Experience</a><a href="contact.html">Contact</a></nav>
+</div></header>
+<main id="main">
+
+<div class="wrap">
+<div class="proj-head">
+  <span class="tag">Work tooling, in progress</span>
+  <h1>Tableau export bot</h1>
+  <p class="lede">A tool to export a Tableau dashboard to a date-stamped Excel file. The extraction step hit a blocker, and this page shows where it stands.</p>
+</div>
+<div class="grid">
+<div class="docnav-col"><nav class="docnav" aria-label="On this page"><ol><li><a href="#context">Context</a></li><li><a href="#status">What worked and what did not</a></li><li><a href="#how">Flow</a></li><li><a href="#practice">How I worked</a></li><li><a href="#limits">Limits</a></li></ol></nav></div>
+<div class="doc">
+<div class="notice"><strong>In progress.</strong> Server name, workbook and view IDs are placeholders. The browser-automation path has not been tested against the live server. 168 tests pass.</div>
+
+<section id="context"><h2>Context</h2>
+<dl class="facts">
+  <dt>Type</dt><dd>Work tooling, built with AI assistance. I defined the goal, ran the checks, and worked through the blockers.</dd>
+  <dt>Tools</dt><dd>Python, Tableau REST API, Playwright, pandas, openpyxl.</dd>
+  <dt>Task</dt><dd>Download the same dashboard as Excel on a schedule, without opening Tableau each time.</dd>
+  
+</dl></section>
+
+<section id="status"><h2>What worked and what did not</h2>
+<div class="tablewrap"><table><thead><tr><th>Step</th><th>Status</th><th>Detail</th></tr></thead><tbody><tr><td>Sign in to the server with the REST API</td><td>Confirmed working</td><td>Native sign-in, REST API 3.29</td></tr><tr><td>Find the dashboard’s view ID</td><td>Confirmed</td><td>Looked up by workbook and view name</td></tr><tr><td>Extract data through REST and VizQL</td><td>Blocked</td><td>Hit a real blocker; documented in the repository</td></tr><tr><td>Export through the browser with Playwright</td><td>Written, not yet tested live</td><td>Follows the manual route: Download, Data, Crosstab, CSV</td></tr><tr><td>Validate and export to Excel</td><td>Covered by tests</td><td>Date folder and timestamped file</td></tr></tbody></table></div>
+<p>The honest summary is that sign-in and discovery work, direct data extraction is blocked, and a browser-based workaround exists but is not yet proven. I would rather show that than a finished-looking tool that has never run.</p></section>
+
+<section id="how"><h2>Flow</h2>
+<figure style="max-width:420px"><div class="frame"><img src="flow-tableau.svg" width="420" height="444" alt="Flow of the Tableau export bot, with the data extraction step marked as blocked and a browser fallback" loading="lazy"></div>
+<figcaption>Dashed boxes mark the blocked step and its fallback.</figcaption></figure></section>
+
+<section id="practice"><h2>How I worked</h2>
+<ul class="plain">
+<li><strong>One problem at a time.</strong> Separate small scripts test sign-in, view lookup and data requests on their own, so a failure points to one step.</li>
+<li><strong>Probes print metadata, not data.</strong> They report status, size and shape without printing row values.</li>
+<li><strong>No credentials in code.</strong> Server, site, user and password come from environment variables, and the example file contains no secrets.</li>
+<li><strong>Written record.</strong> A project notes file documents each attempt, so the next session starts from facts rather than memory.</li>
+</ul></section>
+
+<section id="limits"><h2>Limits</h2>
+<ul class="plain">
+<li>Not verified end to end against the live server.</li>
+<li>The browser route depends on the dashboard’s menu layout.</li>
+<li>Tests run without network access, so they cover the logic and not the server.</li>
+</ul></section>
+
+<div class="pagelink"><a href="scm-allocation-mail.html">Previous: allocation mail</a><a href="projects.html">All projects</a></div>
+</div></div></div>
+
+</main>
+<footer class="site-foot"><div class="wrap">
+<div>Delfia Putri Yanda<br>Supply chain and business operations automation</div>
+<div><a href="mailto:delfiaputri4@gmail.com">delfiaputri4@gmail.com</a><br><a href="https://www.linkedin.com/in/delfiaayanda" rel="me noopener">LinkedIn</a></div>
+</div></footer>
+</body>
+</html>
